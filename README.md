@@ -105,3 +105,22 @@ For submission, send JSON such as:
 
 The public catalog and student pages display the event and its ticket types
 once approved. Organizer and admin dashboard screens still use mock data.
+
+## Organizer ticket check-in
+
+Send `POST /api/organizer/check-in` with an organizer bearer token and JSON
+`{"TicketCode":"<code from the student's booking>" }`. A valid scan returns
+`CheckedIn: true`. A repeat scan returns `AlreadyCheckedIn: true` and leaves
+attendance unchanged. The ticket must belong to an active event owned by the
+organizer and a confirmed booking. This endpoint is available through the API.
+
+## Course sample data and SQL queries
+
+After initializing the database by starting the server once, run
+`node backend/seed-demo.mjs` against a local demo database. The command can be
+rerun and reports counts for the eight ERD tables. The fictional fixture
+accounts are records for joins and reports. Register a student account through
+the app to sign in. Session rows are generated when users sign in.
+
+`backend/course-queries.sql` contains two reporting queries and a transaction
+demonstrating INSERT, UPDATE, and DELETE with a rollback.

@@ -5,6 +5,7 @@ import { DatabaseSync } from "node:sqlite";
 
 import { createAuth, readJson, RequestError } from "./auth.mjs";
 
+import { createCheckIn } from "./check-in.mjs";
 import { createEventApproval } from "./event-approval.mjs";
 import { createStudentApi } from "./student.mjs";
 
@@ -51,11 +52,15 @@ const auth = createAuth(db);
 const student = createStudentApi(db, routes);
 const customer = request => auth.authenticate(request, ["Customer"]).user;
 const approval = createEventApproval(db);
+const checkIn = createCheckIn(db);
 const organizer = request => auth.authenticate(request, ["Organizer"]).user;
 function admin(request) {
   auth.authenticate(request, ["Admin"]);
 }
 const authRoutes = new Map([
+  ["/api/organizer/check-in", {
+    POST: [200, async request => checkIn(organizer(request), await readJson(request))]
+  }],
   ["/api/organizer/events", {
     GET: [200, request => approval.mine(organizer(request).UserID)],
     POST: [201, async request => approval.submit(organizer(request), await readJson(request))]
